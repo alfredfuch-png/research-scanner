@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>竞品战略扫描</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <h1>竞品战略扫描</h1>
+        <p class="subtitle">追踪 AI 垂类模型与 Agent · 内容文娱 · 心理情感 · 金融</p>
+      </div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="scan">扫描</button>
+        <button class="tab" data-tab="history">历史报告</button>
+      </nav>
+    </header>
+
+    <section id="panel-scan" class="panel active">
+      <div class="card controls">
+        <label class="label">分析模型</label>
+        <div id="model-bar" class="model-bar"></div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="extra-keywords">临时关键词（逗号或换行分隔）</label>
+            <textarea id="extra-keywords" rows="2" placeholder="例：Sora, 字节豆包 Agent"></textarea>
+          </div>
+          <div class="field">
+            <label for="competitors">竞品 / 公司（逗号或换行分隔）</label>
+            <textarea id="competitors" rows="2" placeholder="例：OpenAI, 月之暗面, Character.AI"></textarea>
+          </div>
+        </div>
+
+        <p class="hint">固定领域已内置；上方为本次扫描临时补充。搜索覆盖中英文信息源，时间窗口约近 3 天。</p>
+
+        <button id="btn-start" class="btn-primary">开始扫描</button>
+        <div id="auto-scan-status" class="auto-scan-status"></div>
+      </div>
+
+      <div id="progress" class="card progress hidden">
+        <div class="steps">
+          <div class="step" data-step="searching"><span class="dot"></span>搜索</div>
+          <div class="step" data-step="curating"><span class="dot"></span>筛选文章</div>
+          <div class="step" data-step="phase1_done"><span class="dot"></span>信息扫描</div>
+          <div class="step" data-step="analyzing"><span class="dot"></span>深度分析</div>
+          <div class="step" data-step="done"><span class="dot"></span>完成</div>
+        </div>
+        <p id="progress-message" class="progress-message"></p>
+      </div>
+
+      <div id="results" class="results hidden">
+        <section class="card">
+          <div class="section-head">
+            <h2>第一部分 · 信息扫描</h2>
+            <span id="article-count" class="badge"></span>
+          </div>
+          <div id="articles-list" class="articles-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>第二部分 · 深入分析</h2>
+            <span id="analysis-count" class="badge"></span>
+          </div>
+          <div id="analyses-list" class="analyses-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="panel-history" class="panel">
+      <div class="card">
+        <h2>历史报告</h2>
+        <div id="history-list" class="history-list">
+          <p class="empty">暂无历史报告，完成一次扫描后会自动保存。</p>
+        </div>
+      </div>
+      <div id="history-detail" class="card hidden">
+        <div class="section-head">
+          <h2 id="history-title">报告详情</h2>
+          <button id="btn-back-history" class="btn-ghost">返回列表</button>
+        </div>
+        <div id="history-articles" class="articles-list"></div>
+        <div id="history-analyses" class="analyses-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <template id="tpl-article">
+    <article class="article-item">
+      <div class="item-top">
+        <span class="category"></span>
+        <button type="button" class="btn-copy" title="复制">复制</button>
+      </div>
+      <h3 class="title"></h3>
+      <a class="url" target="_blank" rel="noopener"></a>
+      <p class="summary"></p>
+      <div class="meta"></div>
+    </article>
+  </template>
+
+  <template id="tpl-analysis">
+    <article class="analysis-item">
+      <div class="item-top">
+        <span class="importance"></span>
+        <button type="button" class="btn-copy" title="复制">复制</button>
+      </div>
+      <p class="analysis-text"></p>
+      <p class="explanation"><strong>解释：</strong><span></span></p>
+    </article>
+  </template>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
