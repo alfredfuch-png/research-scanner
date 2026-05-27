@@ -6,12 +6,17 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from config import AVAILABLE_MODELS, DEFAULT_MODEL_ID, DEFAULT_PORT, ROOT_DIR
-from services.auto_scan import get_auto_scan_status, run_scheduled_auto_scan
+from services.auto_scan import (
+    get_auto_scan_status,
+    run_scheduled_auto_scan,
+    run_startup_catchup,
+)
+from services.export_report import report_to_markdown, report_to_pdf
 from services.pipeline import run_full_scan
 from services.scheduler import start_scheduler, stop_scheduler
 from services.storage import delete_report, ensure_dirs, get_report, list_reports, save_report
@@ -28,6 +33,7 @@ _jobs: dict[str, dict[str, Any]] = {}
 async def lifespan(_: FastAPI):
     ensure_dirs()
     start_scheduler()
+    asyncio.create_task(run_startup_catchup())
     yield
     stop_scheduler()
 
@@ -143,6 +149,37 @@ async def reports_delete(report_id: str):
 @app.get("/api/auto-scan/status")
 async def auto_scan_status():
     return get_auto_scan_status()
+
+
+@app.get("/api/reports/{report_id}/export/markdown")
+async def reports_export_markdown(report_id: str):
+    report = get_report(report_id)
+    if not report:
+        raise HTTPException(404, "报告不存在")
+    content = report_to_markdown(report)
+    filename = f"report-{report_id[:8]}.md"
+    return Response(
+        content=content.encode("utf-8"),
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@app.get("/api/reports/{report_id}/export/pdf")
+async def reports_export_pdf(report_id: str):
+    report = get_report(report_id)
+    if not report:
+        raise HTTPException(404, "报告不存在")
+    try:
+        pdf_bytes = report_to_pdf(report)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    filename = f"report-{report_id[:8]}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @app.post("/api/auto-scan/trigger")

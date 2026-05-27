@@ -100,3 +100,34 @@ def send_report_email(report: dict[str, Any]) -> None:
     with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=30) as server:
         server.login(SMTP_USER, SMTP_PASSWORD)
         server.sendmail(SMTP_USER, [AUTO_SCAN_EMAIL_TO], msg.as_string())
+
+
+def send_failure_alert_email(error_message: str, *, attempt: int | None = None) -> None:
+    """Send alert when auto scan fails after all retries."""
+    if not SMTP_USER or not SMTP_PASSWORD or not AUTO_SCAN_EMAIL_TO:
+        return
+
+    subject = "【竞品战略扫描】自动扫描失败告警"
+    attempt_line = f"尝试次数：{attempt}\n" if attempt else ""
+    plain = (
+        "竞品战略扫描自动任务执行失败。\n\n"
+        f"{attempt_line}"
+        f"错误信息：\n{error_message}\n\n"
+        f"请检查本机服务、API 密钥与网络后，访问 {APP_BASE_URL} 手动扫描。"
+    )
+    html = (
+        f"<p>竞品战略扫描<strong>自动任务失败</strong>。</p>"
+        f"<pre style='background:#f1f5f9;padding:12px;'>{error_message}</pre>"
+        f"<p><a href='{APP_BASE_URL}'>打开本地控制台</a></p>"
+    )
+
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = SMTP_USER
+    msg["To"] = AUTO_SCAN_EMAIL_TO
+    msg.attach(MIMEText(plain, "plain", "utf-8"))
+    msg.attach(MIMEText(html, "html", "utf-8"))
+
+    with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=30) as server:
+        server.login(SMTP_USER, SMTP_PASSWORD)
+        server.sendmail(SMTP_USER, [AUTO_SCAN_EMAIL_TO], msg.as_string())

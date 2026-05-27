@@ -19,17 +19,7 @@ AI_BUILDERS_BASE = "https://space.ai-builders.com/backend"
 AI_BUILDERS_V1 = f"{AI_BUILDERS_BASE}/v1"
 DEEPSEEK_BASE = "https://api.deepseek.com/v1"
 
-# Fixed domain keywords (document) + bilingual coverage
-BASE_KEYWORDS = [
-    "AI vertical model agent finance 2025",
-    "AI content creation entertainment agent latest",
-    "AI mental health emotional counseling agent",
-    "AI video image generation model news",
-    "垂类大模型 agent 金融 进展",
-    "AI agent 内容创作 文娱 视频",
-    "心理咨询 情感 AI agent 大模型",
-    "multimodal AI agent fintech vertical",
-]
+KEYWORDS_FILE = ROOT_DIR / "keywords.json"
 
 AVAILABLE_MODELS = [
     {
@@ -96,6 +86,8 @@ AUTO_SCAN_CRON_MINUTE = int(os.getenv("AUTO_SCAN_CRON_MINUTE", "0"))
 AUTO_SCAN_TIMEZONE = os.getenv("AUTO_SCAN_TIMEZONE", "Asia/Shanghai")
 AUTO_SCAN_MODEL = os.getenv("AUTO_SCAN_MODEL", DEFAULT_MODEL_ID).strip()
 AUTO_SCAN_EMAIL_TO = os.getenv("AUTO_SCAN_EMAIL_TO", "alfredfuch@163.com").strip()
+AUTO_SCAN_MAX_RETRIES = int(os.getenv("AUTO_SCAN_MAX_RETRIES", "2"))
+AUTO_SCAN_RETRY_DELAY_SEC = int(os.getenv("AUTO_SCAN_RETRY_DELAY_SEC", "90"))
 
 SMTP_HOST = os.getenv("SMTP_HOST", "smtp.163.com").strip()
 SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))

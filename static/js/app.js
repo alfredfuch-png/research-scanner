@@ -2,6 +2,7 @@ const STEP_ORDER = ["searching", "curating", "phase1_done", "analyzing", "done"]
 
 let selectedModel = "deepseek-direct";
 let pollTimer = null;
+let currentHistoryReportId = null;
 
 async function api(path, options = {}) {
   const res = await fetch(path, {
@@ -314,6 +315,7 @@ async function deleteHistoryReport(id) {
 }
 
 async function openHistoryReport(id) {
+  currentHistoryReportId = id;
   const report = await api(`/api/reports/${id}`);
   document.getElementById("history-list").parentElement.classList.add("hidden");
   const detail = document.getElementById("history-detail");
@@ -323,6 +325,11 @@ async function openHistoryReport(id) {
 
   renderArticles(document.getElementById("history-articles"), report.phase1?.articles || []);
   renderAnalyses(document.getElementById("history-analyses"), report.phase2?.analyses || []);
+}
+
+function downloadReportExport(format) {
+  if (!currentHistoryReportId) return;
+  window.location.href = `/api/reports/${currentHistoryReportId}/export/${format}`;
 }
 
 function setupTabs() {
@@ -340,28 +347,65 @@ function setupTabs() {
 document.getElementById("btn-start").addEventListener("click", startScan);
 
 document.getElementById("btn-back-history").addEventListener("click", () => {
+  currentHistoryReportId = null;
   document.getElementById("history-detail").classList.add("hidden");
   document.querySelector("#panel-history .card").classList.remove("hidden");
   loadHistory();
 });
 
+document.getElementById("btn-export-md")?.addEventListener("click", () =>
+  downloadReportExport("markdown")
+);
+document.getElementById("btn-export-pdf")?.addEventListener("click", () =>
+  downloadReportExport("pdf")
+);
+
 async function loadAutoScanStatus() {
-  const el = document.getElementById("auto-scan-status");
-  if (!el) return;
+  const grid = document.getElementById("auto-scan-status");
+  const badge = document.getElementById("auto-scan-badge");
+  if (!grid) return;
   try {
     const s = await api("/api/auto-scan/status");
     const enabled = s.enabled ? "已开启" : "已关闭";
     const last = s.last_success_at ? formatDate(s.last_success_at) : "尚无";
-    const next = s.next_due_at ? formatDate(s.next_due_at) : "首次将在下次 11:00 检查";
+    const next = s.next_due_at ? formatDate(s.next_due_at) : "等待首次 11:00 检查";
     const email = s.email_to || "未配置";
-    const err = s.last_error ? `<br><span style="color:#f87171">上次异常：${s.last_error}</span>` : "";
-    el.innerHTML = `
-      <strong>自动扫描</strong>：${enabled} · ${s.schedule}（${s.timezone}）<br>
-      提醒邮件：${email} · 上次成功：${last} · 下次预计：${next}${err}
-    `;
+    const mailOk = s.email_configured ? "已配置" : "未配置 SMTP";
+    const statusLabel = s.last_status_label || "尚无";
+
+    badge.textContent = statusLabel;
+    badge.className = "auto-scan-badge";
+    if (s.last_status === "success") badge.classList.add("ok");
+    else if (s.last_status === "failed") badge.classList.add("err");
+    else if (s.running || s.is_overdue) badge.classList.add("warn");
+
+    const stats = [
+      ["状态", `${enabled} · ${statusLabel}`],
+      ["调度", `${s.schedule}（${s.timezone}）`],
+      ["提醒邮件", `${email}（${mailOk}）`],
+      ["上次成功", last],
+      ["下次预计", s.is_overdue ? `${next} · 已逾期，将补跑` : next],
+      ["失败重试", `最多 ${s.max_retries ?? 2} 次`],
+    ];
+    if (s.last_error) stats.push(["最近异常", s.last_error]);
+
+    grid.innerHTML = stats
+      .map(
+        ([label, value]) =>
+          `<div class="auto-scan-stat"><div class="label">${label}</div><div class="value">${value}</div></div>`
+      )
+      .join("");
   } catch {
-    el.textContent = "自动扫描状态加载失败";
+    grid.innerHTML = '<p class="empty">自动扫描状态加载失败</p>';
+    if (badge) badge.textContent = "异常";
   }
+}
+
+function openReportFromQuery() {
+  const id = new URLSearchParams(window.location.search).get("report");
+  if (!id) return;
+  document.querySelector('.tab[data-tab="history"]')?.click();
+  openHistoryReport(id);
 }
 
 (async function init() {
@@ -369,4 +413,6 @@ async function loadAutoScanStatus() {
   await loadModels();
   await loadHistory();
   await loadAutoScanStatus();
+  openReportFromQuery();
+  setInterval(loadAutoScanStatus, 60000);
 })();

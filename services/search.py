@@ -1,13 +1,14 @@
 import httpx
 
-from config import AI_BUILDER_TOKEN, AI_BUILDERS_V1, BASE_KEYWORDS
+from config import AI_BUILDER_TOKEN, AI_BUILDERS_V1
+from services.keywords_loader import load_base_keywords
 
 
 def build_keyword_list(
     extra_keywords: list[str] | None = None,
     competitors: list[str] | None = None,
 ) -> list[str]:
-    keywords: list[str] = list(BASE_KEYWORDS)
+    keywords: list[str] = list(load_base_keywords())
     seen: set[str] = set()
 
     def add(k: str) -> None:

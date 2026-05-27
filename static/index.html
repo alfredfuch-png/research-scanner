@@ -20,6 +20,14 @@
     </header>
 
     <section id="panel-scan" class="panel active">
+      <div id="auto-scan-banner" class="card auto-scan-banner">
+        <div class="auto-scan-banner-head">
+          <h2>自动扫描</h2>
+          <span id="auto-scan-badge" class="auto-scan-badge">加载中</span>
+        </div>
+        <div id="auto-scan-status" class="auto-scan-status-grid"></div>
+      </div>
+
       <div class="card controls">
         <label class="label">分析模型</label>
         <div id="model-bar" class="model-bar"></div>
@@ -38,7 +46,6 @@
         <p class="hint">固定领域已内置；上方为本次扫描临时补充。搜索覆盖中英文信息源，时间窗口约近 3 天。</p>
 
         <button id="btn-start" class="btn-primary">开始扫描</button>
-        <div id="auto-scan-status" class="auto-scan-status"></div>
       </div>
 
       <div id="progress" class="card progress hidden">
@@ -81,7 +88,11 @@
       <div id="history-detail" class="card hidden">
         <div class="section-head">
           <h2 id="history-title">报告详情</h2>
-          <button id="btn-back-history" class="btn-ghost">返回列表</button>
+          <div class="section-head-actions">
+            <button type="button" id="btn-export-md" class="btn-ghost">导出 Markdown</button>
+            <button type="button" id="btn-export-pdf" class="btn-ghost">导出 PDF</button>
+            <button id="btn-back-history" class="btn-ghost">返回列表</button>
+          </div>
         </div>
         <div id="history-articles" class="articles-list"></div>
         <div id="history-analyses" class="analyses-list"></div>

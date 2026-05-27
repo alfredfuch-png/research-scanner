@@ -9,7 +9,7 @@ from config import (
     AUTO_SCAN_ENABLED,
     AUTO_SCAN_TIMEZONE,
 )
-from services.auto_scan import run_scheduled_auto_scan
+from services.auto_scan import run_scheduled_auto_scan, run_startup_catchup
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +25,16 @@ async def _cron_auto_scan() -> None:
             logger.info("Auto scan finished: %s", result)
     except Exception:
         logger.exception("Auto scan failed")
+
+
+async def _hourly_overdue_check() -> None:
+    """每小时检查是否逾期未跑（休眠唤醒后尽快补跑）。"""
+    try:
+        result = await run_startup_catchup()
+        if not result.get("skipped"):
+            logger.info("Hourly catch-up scan: %s", result)
+    except Exception:
+        logger.exception("Hourly catch-up failed")
 
 
 def start_scheduler() -> AsyncIOScheduler | None:
@@ -46,6 +56,13 @@ def start_scheduler() -> AsyncIOScheduler | None:
         id="auto_scan",
         replace_existing=True,
         misfire_grace_time=3600,
+    )
+    _scheduler.add_job(
+        _hourly_overdue_check,
+        CronTrigger(minute=5, timezone=AUTO_SCAN_TIMEZONE),
+        id="auto_scan_hourly",
+        replace_existing=True,
+        misfire_grace_time=300,
     )
     _scheduler.start()
     logger.info(
