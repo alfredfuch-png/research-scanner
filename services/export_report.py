@@ -12,7 +12,7 @@ _WIN_FONTS = [
 
 def report_to_markdown(report: dict[str, Any]) -> str:
     lines = [
-        "# 竞品战略扫描报告",
+        "# 行业及竞品扫描报告",
         "",
         f"- 生成时间：{report.get('created_at', '')}",
         f"- 模型：{report.get('model', '')}",
@@ -84,7 +84,7 @@ def report_to_pdf(report: dict[str, Any]) -> bytes:
         pdf.multi_cell(0, h, text or "")
         pdf.ln(1)
 
-    writeln("竞品战略扫描报告", h=9)
+    writeln("行业及竞品扫描报告", h=9)
     writeln(f"生成时间：{report.get('created_at', '')}")
     writeln(f"模型：{report.get('model', '')}")
     writeln("")

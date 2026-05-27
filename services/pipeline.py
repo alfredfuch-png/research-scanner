@@ -21,7 +21,7 @@ def _search_context(raw_items: list[dict], limit: int = 40) -> str:
     return "\n\n".join(chunks)
 
 
-PHASE1_PROMPT = """你是竞品战略扫描助手。根据以下搜索结果，完成「第一部分：信息扫描」。
+PHASE1_PROMPT = """你是行业及竞品扫描助手。根据以下搜索结果，完成「第一部分：信息扫描」。
 
 硬性规则（必须遵守）：
 1. 只能使用下方搜索结果中的条目，通过 source_index 引用（对应 [N] 编号）。
@@ -52,7 +52,7 @@ PHASE1_PROMPT = """你是竞品战略扫描助手。根据以下搜索结果，�
 category 只能是 "Relevant" 或 "Others"。language 为 zh、en 或 mixed。source_index 必须是正整数且存在于搜索结果中。"""
 
 
-PHASE2_PROMPT = """你是竞品战略扫描助手。根据已筛选文章，完成「第二部分：深入分析报告」。
+PHASE2_PROMPT = """你是行业及竞品扫描助手。根据已筛选文章，完成「第二部分：深入分析报告」。
 
 要求：
 1. 产出 3-5 条深入分析。

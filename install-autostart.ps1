@@ -1,4 +1,4 @@
-# 注册 Windows 开机自启任务（用户登录时启动竞品战略扫描）
+# 注册 Windows 开机自启任务（用户登录时启动行业及竞品扫描）
 # 以管理员身份运行 PowerShell 后执行： .\install-autostart.ps1
 
 $ErrorActionPreference = "Stop"

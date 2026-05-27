@@ -99,17 +99,16 @@ APP_BASE_URL = os.getenv(
     "APP_BASE_URL", f"http://127.0.0.1:{DEFAULT_PORT}"
 ).strip()
 
-SCAN_CRITERIA = """
-核心关注：AI垂类模型和agent的进展，尤其在内容文娱、心理/情感咨询、金融领域。
+SCAN_DOC_FILE = ROOT_DIR / "行业及竞品扫描.md"
 
-筛选标准（过去约3天内，优先 Relevant）：
-**Relevant**：
-1. 大模型进展，特别是图像和视频模型，讨论度较高；
-2. 垂类模型在内容创作、金融、心理或情感咨询领域的进展；
-3. 讨论度较高的金融、内容创作（文字和视频）、心理或情感咨询领域的 agent。
 
-**Others**：
-1. 其他垂类模型进展；
-2. 大模型技术层信息；
-3. agent 和 skill 方面提及较多的信息。
-"""
+def load_scan_criteria() -> str:
+    """Load scan rules from 行业及竞品扫描.md (restart required after edits)."""
+    if SCAN_DOC_FILE.exists():
+        return SCAN_DOC_FILE.read_text(encoding="utf-8").strip()
+    return (
+        "核心关注：AI垂类模型和agent的进展，尤其在内容文娱、心理/情感咨询、金融领域。"
+    )
+
+
+SCAN_CRITERIA = load_scan_criteria()

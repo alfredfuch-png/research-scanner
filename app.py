@@ -38,7 +38,7 @@ async def lifespan(_: FastAPI):
     stop_scheduler()
 
 
-app = FastAPI(title="竞品战略扫描", lifespan=lifespan)
+app = FastAPI(title="行业及竞品扫描", lifespan=lifespan)
 
 
 class ScanStartRequest(BaseModel):

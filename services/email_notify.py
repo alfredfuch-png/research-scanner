@@ -25,10 +25,10 @@ def build_report_email(report: dict[str, Any]) -> tuple[str, str, str]:
     report_id = report.get("id", "")
     local_url = f"{APP_BASE_URL.rstrip('/')}/?report={report_id}"
 
-    subject = f"【竞品战略扫描】自动报告 {created}"
+    subject = f"【行业及竞品扫描】自动报告 {created}"
 
     lines = [
-        "竞品战略扫描 · 自动报告",
+        "行业及竞品扫描 · 自动报告",
         f"生成时间：{report.get('created_at', '')}",
         f"本地查看：{local_url}",
         "",
@@ -71,7 +71,7 @@ def build_report_email(report: dict[str, Any]) -> tuple[str, str, str]:
 
     html = f"""<!DOCTYPE html>
 <html><body style="font-family:Segoe UI,PingFang SC,sans-serif;color:#1e293b;max-width:720px;">
-  <h2 style="color:#1d4ed8;">竞品战略扫描 · 自动报告</h2>
+  <h2 style="color:#1d4ed8;">行业及竞品扫描 · 自动报告</h2>
   <p>生成时间：{report.get("created_at", "")}</p>
   <p><a href="{local_url}">在本地打开完整报告</a>（需本机服务运行中）</p>
   <h3>信息扫描（{len(articles)} 条）</h3>
@@ -107,16 +107,16 @@ def send_failure_alert_email(error_message: str, *, attempt: int | None = None) 
     if not SMTP_USER or not SMTP_PASSWORD or not AUTO_SCAN_EMAIL_TO:
         return
 
-    subject = "【竞品战略扫描】自动扫描失败告警"
+    subject = "【行业及竞品扫描】自动扫描失败告警"
     attempt_line = f"尝试次数：{attempt}\n" if attempt else ""
     plain = (
-        "竞品战略扫描自动任务执行失败。\n\n"
+        "行业及竞品扫描自动任务执行失败。\n\n"
         f"{attempt_line}"
         f"错误信息：\n{error_message}\n\n"
         f"请检查本机服务、API 密钥与网络后，访问 {APP_BASE_URL} 手动扫描。"
     )
     html = (
-        f"<p>竞品战略扫描<strong>自动任务失败</strong>。</p>"
+        f"<p>行业及竞品扫描<strong>自动任务失败</strong>。</p>"
         f"<pre style='background:#f1f5f9;padding:12px;'>{error_message}</pre>"
         f"<p><a href='{APP_BASE_URL}'>打开本地控制台</a></p>"
     )

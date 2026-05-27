@@ -1,4 +1,4 @@
-# 竞品战略扫描 (Research Scanner)
+# 行业及竞品扫描 (Research Scanner)
 
 追踪 AI 垂类模型与 Agent 在**内容文娱、心理情感、金融**等领域的进展，支持手动扫描、历史报告与每 3 天自动邮件提醒。
 
@@ -58,9 +58,10 @@ pip install -r requirements.txt
 
 ---
 
-## 自定义搜索关键词
+## 扫描规则与关键词
 
-编辑项目根目录 **`keywords.json`** 中的 `base_keywords` 数组，保存后**重启服务**生效。
+- **扫描规则**：编辑 **`行业及竞品扫描.md`**（筛选标准、报告结构），保存后**重启服务**生效
+- **搜索关键词**：编辑 **`keywords.json`** 中的 `base_keywords` 数组，保存后**重启服务**生效
 
 ---
 
@@ -95,6 +96,7 @@ API：
 ```
 app.py                 # FastAPI 入口
 config.py              # 配置
+行业及竞品扫描.md      # 扫描规则说明（LLM 提示依据）
 keywords.json          # 可编辑内置关键词
 services/
   pipeline.py          # 扫描流水线
